@@ -1,6 +1,6 @@
 <?php
 $dir = ".";
 $prefix = "meteors";
-$title = "Meteors";
+$titleKey = "thumbnails.meteors";
 include_once("../show_thumbnails.php");
 ?>

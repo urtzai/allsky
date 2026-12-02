@@ -12,6 +12,8 @@ $initializeErrorMessage = null;				// Invoker can check this.
 $webSettings_array = null;
 if (! isset($configFilePrefix)) $configFilePrefix = "";
 
+require_once(__DIR__ . '/i18n.php');	// Translates the text on the Website.
+
 define('ALLSKY_NEED_TO_UPDATE', 'XX_NEED_TO_UPDATE_XX');
 
 function initialize() {
@@ -58,6 +60,8 @@ function initialize() {
 	return("");
 }
 $initializeErrorMessage = initialize();
+// Work out the language to use. This must happen before the messages below are displayed.
+allsky_i18n_init($webSettings_array);
 if ($initializeErrorMessage !== "" && $exitOnInitializationError) {
 	echo "$initializeErrorMessage";
 	exit(1);
@@ -127,11 +131,11 @@ $displayed_thumbnail_error_message = false;
 function make_thumb($src, $dest, $desired_width)
 {
 	if (! file_exists($src)) {
-		echo "<br><p class='thumbnailError'>Unable to make thumbnail: '$src' does not exist!</p>";
+		echo "<br><p class='thumbnailError'>" . t("errors.thumbnail_no_source", array($src)) . "</p>";
 		return(false);
 	}
 	if (filesize($src) === 0) {
-		echo "<br><p class='thumbnailError'>Unable to make thumbnail: '$src' is empty!  Removed it.</p>";
+		echo "<br><p class='thumbnailError'>" . t("errors.thumbnail_empty_source", array($src)) . "</p>";
 		unlink($src);
 		return(false);
 	}
@@ -148,14 +152,12 @@ function make_thumb($src, $dest, $desired_width)
 		if ($displayed_thumbnail_error_message == false)
 		{
 			echo "<br><p class='error-msg'>";
-			echo "Unable to make thumbnail(s); <strong>imagecreatefrom{$funcext}()</strong> does not exist.";
+			echo t("errors.thumbnail_no_gd", array($funcext));
 			echo "<br> <br>";
-			echo "If this is on a <strong>remote Allsky Website</strong>, ask the server administrator to";
-			echo " support imagecreatefrom{$funcext}() in PHP.";
+			echo t("errors.thumbnail_no_gd_remote", array($funcext));
 
 			echo "<br> <br>";
-			echo "If this is <strong>on a Pi</strong> and you do not have the file '/etc/php/8.2/mods-available/gd.ini'";
-			echo " (or another php release), you need to download the latest PHP.";
+			echo t("errors.thumbnail_no_gd_local");
 			echo "</p>";
 
 			$displayed_thumbnail_error_message = true;
@@ -187,13 +189,14 @@ function make_thumb($src, $dest, $desired_width)
 	flush();	// flush even if we couldn't make the thumbnail so the user sees this file immediately.
 	if (file_exists($dest)) {
 		if (filesize($dest) === 0) {
-			echo "<br><p class='thumbnailError'>Unable to make thumbnail for '$src': thumbnail was empty!  Using full-size image for thumbnail.</p>";
+			echo "<br><p class='thumbnailError'>" . t("errors.thumbnail_empty_thumb", array($src)) . "</p>";
 			unlink($dest);
 			return(false);
 		}
 		return(true);
 	} else {
-		echo "<p class='thumbnailError'>Unable to create thumbnail for '$src': <b>" . error_get_last()['message'] . "</b></p>";
+		echo "<p class='thumbnailError'>" .
+			t("errors.thumbnail_create_failed", array($src, error_get_last()['message'])) . "</p>";
 		return(false);
 	}
 }
@@ -215,11 +218,11 @@ function make_thumb_from_video($src, $dest, $desired_width, $attempts)
 	}
 
 	if (! file_exists($src)) {
-		echo "<br><p class='thumbnailError'>Unable to make thumbnail: '$src' does not exist!</p>";
+		echo "<br><p class='thumbnailError'>" . t("errors.thumbnail_no_source", array($src)) . "</p>";
 		return(false);
 	}
 	if (filesize($src) === 0) {
-		echo "<br><p class='thumbnailError'>Unable to make thumbnail: '$src' is empty!  Removed it.</p>";
+		echo "<br><p class='thumbnailError'>" . t("errors.thumbnail_empty_source", array($src)) . "</p>";
 		unlink($src);
 		return(false);
 	}
@@ -238,7 +241,7 @@ function make_thumb_from_video($src, $dest, $desired_width, $attempts)
 	exec($command, $output);
 	if (file_exists($dest)) {
 		if (filesize($dest) === 0) {
-			echo "<br><p class='thumbnailError'>Unable to make thumbnail for '$src': thumbnail was empty!  Using full-size image for thumbnail.</p>";
+			echo "<br><p class='thumbnailError'>" . t("errors.thumbnail_empty_thumb", array($src)) . "</p>";
 			unlink($dest);
 			return(false);
 		}
@@ -247,9 +250,8 @@ function make_thumb_from_video($src, $dest, $desired_width, $attempts)
 
 	if ($attempts >= 2) {
 		echo "<p class='error-msg'>";
-		echo "Failed to make thumbnail for <strong>" . basename($src) . "</strong> after $attempts attempts.";
-		echo "<br> <br>If this is on a <strong>remote Allsky Website</strong>, enable the 'Upload Thumbnail' setting in";
-		echo "the 'Timelapse Settings' section of the WebUI.";
+		echo t("errors.thumbnail_gave_up", array(basename($src), $attempts));
+		echo "<br> <br>" . t("errors.thumbnail_gave_up_hint");
 		echo "</p>";
 
 		echo '<script>console.log("Last command: ' . $command . '");</script>';
@@ -266,7 +268,7 @@ function make_thumb_from_video($src, $dest, $desired_width, $attempts)
 // for startrails, keograms, and videos.
 // The function to make thumbnails for videos is different
 $back_button = "<a class='back-button' href='../index.php'>";
-$back_button .= "<i class='fa fa-chevron-left'></i>&nbsp; Back to Live View</a>";
+$back_button .= "<i class='fa fa-chevron-left'></i>&nbsp; " . t("thumbnails.back") . "</a>";
 
 function display_thumbnails($dir, $file_prefix, $title)
 {
@@ -293,22 +295,22 @@ function display_thumbnails($dir, $file_prefix, $title)
 	}
 	if ($num_files == 0) {
 		echo "<p>$back_button</p>";
-		echo "<div class='noImages'>No $title</div>";
+		echo "<div class='noImages'>" . t("thumbnails.none", array($title)) . "</div>";
 		return;
 	}
 
 	if ($thumbnailsortorder === "descending") {
 		arsort($files);
-		$sortOrder = "Sorted newest to oldest (descending)";
+		$sortOrder = t("thumbnails.sort_descending");
 	} else {
 		asort($files);
-		$sortOrder = "Sorted oldest to newest (ascending)";
+		$sortOrder = t("thumbnails.sort_ascending");
 	}
 	
 	$thumb_dir = "$dir/thumbnails";
 	if (! is_dir($thumb_dir)) {
 		if (! mkdir($thumb_dir, 0775))
-			echo "<p>Unable to make '$thumb_dir' directory. You will need to create it manually.</p>";
+			echo "<p>" . t("errors.mkdir_failed", array($thumb_dir)) . "</p>";
 			print_r(error_get_last());
 	}
 
@@ -366,7 +368,7 @@ function get_decoded_json_file($file, $associative, $errorMsg) {
 	if (! file_exists($file)) {
 		echo "<div style='color: red; font-size: 200%;'>";
 		echo "$errorMsg:";
-		echo "<br>File '$file' missing!";
+		echo "<br>" . t("errors.file_missing", array($file));
 		echo "</div>";
 		return null;
 	}
@@ -375,7 +377,7 @@ function get_decoded_json_file($file, $associative, $errorMsg) {
 	if ($str === "") {
 		echo "<div style='color: red; font-size: 200%;'>";
 		echo "$errorMsg:";
-		echo "<br>File '$file' is empty!";
+		echo "<br>" . t("errors.file_empty", array($file));
 		echo "</div>";
 		return null;
 	}

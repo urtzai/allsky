@@ -1,6 +1,6 @@
 <?php
 $dir = ".";
 $prefix = "startrails";
-$title = "Startrails";
+$titleKey = "thumbnails.startrails";
 include_once("../show_thumbnails.php");
 ?>

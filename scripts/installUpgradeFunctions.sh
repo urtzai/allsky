@@ -750,6 +750,9 @@ function update_old_website_config_file()
 	# have files at 6: the steps for version 5 run for those too ("-le 6"), and the file
 	# then ends at 5.  Every step only changes what still needs changing.
 	# Version: 6 from v2026.10.01_01
+	#	Added "keolapses/"
+	# Version: 7
+	#	Added "homePage.language" so the Website can be displayed in other languages.
 
 	if [[ ${PRIOR_VERSION} -eq 1 ]]; then
 		# These steps bring version 1 up to 2.
@@ -892,6 +895,13 @@ function update_old_website_config_file()
 		# Add keolapses
 		# shellcheck disable=SC1091
 		source "${ALLSKY_MIGRATIONS_DIR}/website/6.sh"
+		migrate "${FILE}"
+	fi
+
+	if [[ ${PRIOR_VERSION} -le 7 ]] ; then	# use -le so testers get updated.
+		# Add homePage.language
+		# shellcheck disable=SC1091
+		source "${ALLSKY_MIGRATIONS_DIR}/website/7.sh"
 		migrate "${FILE}"
 	fi
 

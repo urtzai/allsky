@@ -1,10 +1,18 @@
+<?php
+	// This gets the settings.
+	// Some settings impact this page, some impact the constellation overlay.
+	// It also works out which language to display the page in.
+	$exitOnInitializationError = false;
+	include_once('functions.php');		// Sets $webSettings_array
+	$language = allsky_i18n_lang();
+?>
 <!DOCTYPE html>
-<html prefix="og: http://ogp.me/ns#" ng-app="allsky" ng-controller="AppCtrl" lang="en">
+<html prefix="og: http://ogp.me/ns#" ng-app="allsky" ng-controller="AppCtrl" lang="<?php echo htmlspecialchars($language, ENT_QUOTES, 'UTF-8'); ?>">
 <head>
 	<meta charset="utf-8">
 	<meta http-equiv="X-UA-Compatible" content="IE=edge">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
-	<meta property="og:title" content="Allsky Website" />
+	<meta property="og:title" content="<?php echo t_attr("website.title"); ?>" />
 	<!-- From: https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css -->
 	<link rel="stylesheet" href="font-awesome/css/all.min.css" type="text/css">
 	<!-- https://cdn.jsdelivr.net/npm/bootstrap@5.2.0/dist/css/bootstrap.min.css -->
@@ -20,14 +28,17 @@
 	<script src="virtualsky/stuquery.js"></script>
 	<script src="virtualsky/virtualsky.js"></script>
 	<script src="js/ng-lodash.min.js"></script>
+	<script src="js/i18n.js"></script>
+	<script>
+		// The "js." strings from lang/<code>.json, used by controller.js via allskyT().
+		window.ALLSKY_I18N = <?php echo json_encode(
+			array("lang" => $language, "strings" => allsky_i18n_js_strings()),
+			JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES |
+			JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;
+	</script>
 	<script src="js/controller.js"></script>
 
 	<?php
-		// This gets the settings.
-		// Some settings impact this page, some impact the constellation overlay.
-		$exitOnInitializationError = false;
-		include_once('functions.php');		// Sets $webSettings_array
-
 		if ($initializeErrorMessage === "") {
 			// Get home page options
 			$homePage = v("homePage", null, $webSettings_array);
@@ -41,7 +52,7 @@
 					else $backgroundImage_style = v("style", null, $backgroundImage);
 				}
 				$loadingImage = v("loadingImage", "loading.jpg", $homePage);
-				$title = v("title", "Website", $homePage);
+				$title = v("title", t("website.default_title"), $homePage);
 				$og_description = v("og_description", "", $homePage);
 				$og_type = v("og_type", "website", $homePage);
 				$og_url = v("og_url", "https://github.com/AllskyTeam/allsky", $homePage);
@@ -98,10 +109,10 @@
 
 		} else {	// initialization failed.
 ?>
-			<title>Allsky Website</title>
+			<title><?php echo t("website.title"); ?></title>
 			</head><body>
 			<p>
-				<div class='title'>Allsky Website</div>
+				<div class='title'><?php echo t("website.init_error"); ?></div>
 				<?php echo "<br><br><br><br>$initializeErrorMessage\n"; ?>
 			</p>
 			</body></html>
@@ -143,7 +154,7 @@
 	<div class="header">
 		<div class="title"><?php echo $title; ?></div>
 		<div ng-show="auroraForecast === true && forecast" class="forecast float-end">
-			<span>Aurora activity: </span>
+			<span><?php echo t("website.aurora_activity"); ?> </span>
 			<span class="forecast-day" ng-repeat="(key,val) in forecast">{{key}}:
 				<span ng-class="getScale(val)" title="{{val}}/9">{{getScale(val)}}</span>
 			</span>
@@ -218,7 +229,7 @@
 			<div id="starmap"></div>
 		</div>
 		<div id="live_container">
-			<img title="allsky image" alt="allsky image" id="current" class="current" src="<?php echo $loadingImage ?>">
+			<img title="<?php echo t_attr("website.image_alt"); ?>" alt="<?php echo t_attr("website.image_alt"); ?>" id="current" class="current" src="<?php echo $loadingImage ?>">
 		</div>
 	</div>
 <div>
@@ -226,7 +237,9 @@
 	if ($includeLinkToMakeOwn) {
 		echo "<div class='diy'>";
 		echo "<i class='fa fa-tools'></i> ";
-		echo "<a href='http://thomasjacquin.com/make-your-own-allsky-camera' title='A guide to build an allsky camera' target='_blank'>Build your own</a>";
+		echo "<a href='http://thomasjacquin.com/make-your-own-allsky-camera' title='" .
+			t_attr("website.build_your_own_hint") . "' target='_blank'>" .
+			t("website.build_your_own") . "</a>";
 		echo "</div>";
 	}
 

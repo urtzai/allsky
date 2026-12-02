@@ -1208,6 +1208,25 @@
             "class": "WebUISetting"
           }
         },
+        "language": {
+          "type": "string",
+          "x-change": true,
+          "title": "Language",
+          "description": "The language for the text on the Website. 'Automatic' uses the language the visitor's browser asks for, falling back to English. Visitors can also override it with '?lang=<code>' in the URL, e.g. '?lang=eu'. Languages are defined by the files in 'html/allsky/lang'.",
+          "enum": [
+            "auto",
+            "en",
+            "eu"
+          ],
+          "x-enumTitles": [
+            "Automatic (browser language)",
+            "English",
+            "Euskara"
+          ],
+          "x-containerAttributes": {
+            "class": "WebUISetting"
+          }
+        },
         "og_description": {
           "type": "string",
           "title": "Open Graph Description",

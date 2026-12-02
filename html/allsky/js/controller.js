@@ -439,15 +439,19 @@ function AppCtrl($scope, $timeout, $http, _) {
 				var hours = Math.floor(d.asHours());
 				var minutes = moment.utc(ms).format("m");
 				var seconds = moment.utc(ms).format("s");
-				var h = hours !== 0 ? hours + " hour" + (hours > 1 ? "s " : " ") : "";
+				var parts = [];
+				if (hours !== 0)
+					parts.push(hours === 1 ? allskyT("hour") : allskyT("hours", hours));
 				// Have to use != instead of !== because "minutes" is a string.
-				var m = minutes != 0 ? minutes + " minute" + (minutes > 1 ? "s" : "") : "";
-				var s
+				if (minutes != 0)
+					parts.push(minutes == 1 ? allskyT("minute") : allskyT("minutes", minutes));
+				var s;
 				if (hours == 0 && minutes == 0)
-					s = seconds + " seconds";
+					s = (seconds == 1) ? allskyT("second") : allskyT("seconds", seconds);
 				else
-					s = h + m;
-				$scope.notification += formatMessage("It's not dark yet in " + config.location + ".&nbsp; &nbsp; Come back at " + time_to_come_back + " (" + s + ").", "notice");
+					s = parts.join(" ");
+				$scope.notification += formatMessage(
+					allskyT("not_dark_yet", config.location, time_to_come_back, s), "notice");
 
 				if (! loggedTimes) {
 					console.log("=== Resuming at nighttime in " + s);
@@ -481,7 +485,8 @@ function AppCtrl($scope, $timeout, $http, _) {
 			}
 
 			var read_error_msg_1 = "<!-- error 1 -->";
-			var img = $("<img title='allsky image' />")
+			var img = $("<img />")
+				.attr("title", allskyT("image_alt"))
 				.addClass(imageClass)
 				.on('load', function() {
 					$("#live_container").empty().append(img);
@@ -495,24 +500,12 @@ function AppCtrl($scope, $timeout, $http, _) {
 					} else if ($scope.messages.innerHTML == read_error_msg_1) {
 						console.log("GOT ERROR reading image");
 
-						let message = "The image at <span style='color: white;'>";
-						message += $scope.imageName;
-// TODO: is there a way to determine "not found" from "corrupted" ?
-						message += "</span> is not found or is corrupted.";
-						message += "<br><br>";
-						message += "Check the <span style='color: #a6e22e;'>imageName</span>";
-						message += " setting in the WebUI's 'Editor' page.";
-						message += "<br>";
-						message += "<br>For local Websites, edit ";
-						message += "<code>configuration.json</code>.";
-						message += "<br>For remote Websites, edit ";
-						message += "<code>remote_configuration.json</code>.";
+						// TODO: is there a way to determine "not found" from "corrupted" ?
+						let message = allskyT("image_error", $scope.imageName);
 						// If it contains "current" say that's only for local Websites
 						if ($scope.imageName.search("/current") >= 0) {
 							message += "<br><br>";
-							message += "If this is a <u>remote</u> Allsky Website,<br>";
-							message += " the setting should normally be ";
-							message += " <span style='color: white;'>image.jpg</span>.";
+							message += allskyT("image_error_remote");
 						}
 						$scope.messages.innerHTML = formatMessage(message, "warning");
 					}
@@ -594,7 +587,7 @@ function AppCtrl($scope, $timeout, $http, _) {
 				dataMissingMsg = "";
 				if (usingDefaultSunset || usingDefaultSunrise ||
 						usingDefaultTakingDaytime || usingDefaultTakingNighttime) {
-					dataMissingMsg = "ERROR: Data missing from '" + sunData + "':";
+					dataMissingMsg = allskyT("data_missing", sunData);
 					dataMissingMsg += "<div><ul style='text-align: left; display: inline-block; '>";
 					if (usingDefaultSunrise) {
 						dataMissingMsg += "<li>'sunrise' (using " + $scope.sunrise.format(userTimeF) + ")";
@@ -609,8 +602,7 @@ function AppCtrl($scope, $timeout, $http, _) {
 						dataMissingMsg += "<li>'takenighttimeimages' (using " + $scope.takenighttimeimages + ")";
 					}
 					dataMissingMsg += "</ul></div>";
-					dataMissingMsg += "Run 'allsky-config check_post_data'";
-					dataMissingMsg += " on the Pi to determine why data is missing.";
+					dataMissingMsg += allskyT("data_missing_hint");
 				}
 
 				// Get when the file was last modified so we can warn if it's old.
@@ -634,12 +626,9 @@ function AppCtrl($scope, $timeout, $http, _) {
 					var duration = moment.duration(moment(now).diff(lastModifiedSunriseSunsetFile));
 					if (duration.days() > oldDataLimit) {
 						var file = spanOn + sunData + spanOff;
-						dataOldMsg = "WARNING: '" + file + "'";
-						dataOldMsg += " is " + duration.days() + " days old.";
+						dataOldMsg = allskyT("data_old", file, duration.days());
 						if (dataMissingMsg == "") {
-							var cmd = spanOn + "allsky-config check_post_data" + spanOff;
-							dataOldMsg += "<br>Run '" + cmd + "'";
-							dataOldMsg += " on the Pi to troubleshoot.";
+							dataOldMsg += "<br>" + allskyT("data_old_hint");
 						}
 					}
 

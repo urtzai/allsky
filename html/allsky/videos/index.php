@@ -1,6 +1,6 @@
 <?php
 $dir = ".";
 $prefix = "allsky";
-$title = "Timelapse Videos";
+$titleKey = "thumbnails.videos";
 include_once("../show_thumbnails.php");
 ?>

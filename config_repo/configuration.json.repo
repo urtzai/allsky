@@ -101,6 +101,7 @@
     "homePage": {
         "comment": "These settings impact the look and feel of the Website home page.",
         "title": "XX_NEED_TO_UPDATE_XX",
+        "language": "auto",
         "og_description": "XX_NEED_TO_UPDATE_XX",
         "og_type": "website",
         "og_url": "XX_NEED_TO_UPDATE_XX",
@@ -274,5 +275,5 @@
             }
         ]
     },
-    "ConfigVersion": "6"
+    "ConfigVersion": "7"
 }

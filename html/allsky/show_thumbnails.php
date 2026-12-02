@@ -3,9 +3,13 @@
 	include_once('functions.php'); disableBuffering();	 // must be first line
 	// Settings are now in $webSettings_array.
 
+	// The caller can pass a translation key ("$titleKey") instead of text ($title).
+	if (isset($titleKey))
+		$title = t($titleKey);
+
 	if (! isset($dir) || ! isset($prefix) || ! isset($title)) {
-		echo "<p>INTERNAL ERROR: incomplete arguments given to view thumbnails.</p>";
-		echo "dir, prefix, and/or title missing.";
+		echo "<p>" . t("thumbnails.internal_args") . "</p>";
+		echo t("thumbnails.internal_args_detail");
 		exit;
 	}
 	$homePage = v("homePage", null, $webSettings_array);
@@ -13,7 +17,7 @@
 	$thumbnailsortorder = v("thumbnailsortorder", "ascending", $homePage);
 ?>
 <!DOCTYPE html>
-<html lang="en">
+<html lang="<?php echo htmlspecialchars(allsky_i18n_lang(), ENT_QUOTES, 'UTF-8'); ?>">
 	<head>
 		<meta http-equiv="Content-Type" content="text/html" />
 		<meta name="viewport" content="width=device-width, initial-scale=1">

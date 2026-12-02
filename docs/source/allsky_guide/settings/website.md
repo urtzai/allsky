@@ -215,6 +215,7 @@ The subsections below describe the settings in the json files, their default val
 |--------|--------------|-------------|
 | `comment` |  | This line describes what this section is for and can be deleted if desired. |
 | `title` | `XX_NEED_TO_UPDATE_XX` | Text displayed next to the Allsky logo on the upper left.<br>Can be anything you want, but keep it short because it is also displayed on the tab in your browser. |
+| `language` | `auto` | Language for the text on the Website (menus, messages, thumbnail pages, etc.).<br>`auto` = use the language the visitor's browser asks for, falling back to English.<br>Otherwise use one of the codes in `html/allsky/lang` (e.g. `en`, `eu`).<br>Visitors can override it by adding `?lang=<code>` to the URL, e.g. `?lang=eu`; the choice is then remembered in a cookie.<br>Text that has no translation is shown in English. |
 | `og_description` | `XX_NEED_TO_UPDATE_XX` | The description given to your Website if you drag/drop its icon to things like social media sites.<br>Often the same as `title`. |
 | `backgroundImage` |  | Optional background image for the Website home page.<br>**Sub-settings:**<br>- `url` – location of the image (URL or file name)<br>- `style` – optional CSS style (e.g. `border: 1px solid red;`) |
 | `loadingImage` | `loading.jpg` | Location of the “Loading …” image shown after starting the Website and before the first image appears.<br>Can be a URL or a file name.<br>**Note:** If this is a file on your Pi or remote server, put it in the Website’s `myFiles` directory (restored during upgrades). |
@@ -233,3 +234,22 @@ The subsections below describe the settings in the json files, their default val
 | `leftSidebarStyle` |  | CSS for the left sidebar itself (not the icons).<br>Example: `background-color: yellow;` |
 | `popoutIcons` |  | Settings that control the popout on the right side.<br>Each entry supports:<br>- `display` – `true` to show, `false` to hide<br>- `label` – name shown for the entry<br>- `icon` – same as `leftSidebar` icon setting<br>- `variable` – a setting name from the `config` section whose value is displayed (e.g. `owner` shows the configured owner)<br>- `value` – explicit value **instead of a variable** (text or URL)<br>- `style` – optional CSS (e.g. `color: red;` turns the text red)<br>You can add, update, reorder, and delete entries.<br>**Warning:** The `Allsky Settings` popout entry’s `display` should be changed via the WebUI *Display Settings*, not on the Editor page. |
 | `ConfigVersion` |  | **Do not change.** |
+
+## Website Languages { data-toc-label="Website Languages" }
+
+The Website is available in English and Basque.  The language is chosen in this order:
+
+1. `?lang=<code>` added to the URL (e.g. `?lang=eu`).  The choice is saved in a cookie.
+2. The `language` setting above, if it isn't `auto`.
+3. The language the visitor's browser asks for.
+4. English.
+
+To add a language:
+
+1. Copy `html/allsky/lang/en.json` to `html/allsky/lang/<code>.json` (e.g. `fr.json`) and translate the values.
+   Keys starting with `js.` are also used by the JavaScript on the home page; all other keys are used by PHP.
+   Any key you don't translate is shown in English.
+2. Add the code and its name to `html/allsky/lang/languages.json`, e.g. `"fr": "Français"`.
+3. Add the code to the `language` setting in `config_repo/schema/configuration-schema.json` so it can be selected in the WebUI.
+
+The `myFiles` directory is not affected by the language, so text you added there stays as you wrote it.
